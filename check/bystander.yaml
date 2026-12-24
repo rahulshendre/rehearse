@@ -1,0 +1,92 @@
+# Six machines, one Pod on each. Losing zone b leaves fraud-check without a
+# home, and payments in another zone is the only Pod that may be pushed out.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: important
+value: 100000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-check
+  namespace: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: fraud-check}
+  template:
+    metadata:
+      labels: {app: fraud-check}
+    spec:
+      priorityClassName: important
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - {key: topology.kubernetes.io/zone, operator: In, values: [b]}
+      containers:
+      - name: fraud-check
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 3Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: checkout}
+  template:
+    metadata:
+      labels: {app: checkout}
+    spec:
+      priorityClassName: important
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - {key: topology.kubernetes.io/zone, operator: In, values: [a, c]}
+      containers:
+      - name: checkout
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 3Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: payments}
+  template:
+    metadata:
+      labels: {app: payments}
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - {key: topology.kubernetes.io/zone, operator: In, values: [a, c]}
+      containers:
+      - name: payments
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 3Gi}

@@ -70,7 +70,7 @@ The predictions were compared with a real [kind](https://kind.sigs.k8s.io/) clus
 - In 7 of the 15 events, every copy agreed, and the real cluster did the same each time.
 - The one miss was a drain with only 5 copies. That is why the default is 20.
 
-In one of these events, zone b was lost and `payments` ran in zone c. After 5 minutes and 44 seconds Kubernetes moved a more important Pod to zone c and pushed `payments` out. All 20 copies had predicted that.
+One event used `check/bystander.yaml`, a layout made for this question: can a crash hurt a service that has nothing there? Zone b was lost, and `payments` ran in zone c. After 5 minutes and 44 seconds Kubernetes moved a more important Pod to zone c and pushed `payments` out. All 20 copies had predicted that.
 
 This is one small cluster with two sets of services, and its containers do nothing. To repeat the comparison, create the cluster with rootful Podman, `kind` and `check/kind.yaml`, then run the script:
 
