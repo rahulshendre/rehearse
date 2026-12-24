@@ -49,7 +49,7 @@ The other two files go further:
 
 `<file>` is a snapshot, or YAML that you write by hand. Add `--with <changes>` to run the same events again with your changes. Add `--only <name>` to try one machine or one zone, and `--json` to get one line of JSON for each event. Run a command with `--help` to see all flags.
 
-Kubernetes makes some choices by chance. When a Pod with high priority needs room and several Pods could make way for it, the scheduler picks one of them almost at random. The same event can then hurt a different service each time, so one copy is not enough. Use `--runs 20` when a snapshot is tight on memory.
+Kubernetes makes some choices by chance. When a Pod with high priority needs room and several Pods could make way for it, the scheduler picks one of them almost at random. The same event can then hurt a different service each time, so one copy is not enough. The default is 20 copies for each event. Use `--runs` to change it.
 
 ## What the results mean
 

@@ -62,7 +62,7 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 	}
 	command, file := args[0], args[1]
 	flags := flag.NewFlagSet("rehearse "+command, flag.ExitOnError)
-	runs := flags.Int("runs", 5, "copies to try for each event")
+	runs := flags.Int("runs", 20, "copies to try for each event")
 	parallel := flags.Int("parallel", 3, "copies that run at the same time, about 700 MB of memory each")
 	kubeContext := flags.String("context", "", "snapshot: context in your kubeconfig")
 	zones := flags.Bool("zones", false, "crash: lose whole zones instead of single machines")
