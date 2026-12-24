@@ -1,0 +1,126 @@
+package rehearse
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/rahulshendre/rehearse/internal/kube"
+	"github.com/rahulshendre/rehearse/internal/snapshot"
+)
+
+const twoMachines = `
+{apiVersion: v1, kind: Node, metadata: {name: n1, labels: {kubernetes.io/hostname: n1}}, status: {allocatable: {cpu: "4", memory: 4Gi, pods: "50"}}}
+---
+{apiVersion: v1, kind: Node, metadata: {name: n2, labels: {kubernetes.io/hostname: n2}}, status: {allocatable: {cpu: "4", memory: 4Gi, pods: "50"}}}
+---
+{apiVersion: scheduling.k8s.io/v1, kind: PriorityClass, metadata: {name: high}, value: 1000}
+`
+
+func workload(kind, name, replicas, spec string) string {
+	return `
+---
+{apiVersion: apps/v1, kind: ` + kind + `, metadata: {name: ` + name + `}, spec: {replicas: ` + replicas + `, serviceName: x, selector: {matchLabels: {app: ` + name + `}},
+  template: {metadata: {labels: {app: ` + name + `}}, spec: {` + spec + `}}}}
+`
+}
+
+const small = `containers: [{name: c, image: i, resources: {requests: {memory: 100Mi}}}]`
+
+// Each case has one right answer, whatever the scheduler picks.
+func TestRealKubernetes(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts real Kubernetes processes")
+	}
+	spread := `topologySpreadConstraints: [{maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: DoNotSchedule, labelSelector: {matchLabels: {app: two}}}], `
+	upgrade := Upgrade{AtOnce: 1, PodStart: 20 * time.Second}
+	cases := map[string]struct {
+		cluster string
+		event   Event
+		want    map[string]Result
+		why     string
+		blocked string
+	}{
+		"upgrade interrupts a single Pod": {
+			cluster: workload("Deployment", "one", "1", small),
+			event:   upgrade,
+			want:    map[string]Result{"Deployment default/one": Interrupted},
+			why:     "its only Pod had to move",
+		},
+		"upgrade spares two spread Pods": {
+			cluster: workload("Deployment", "two", "2", spread+small),
+			event:   upgrade,
+		},
+		"a budget without slack blocks the upgrade": {
+			cluster: workload("Deployment", "one", "1", small) + `
+---
+{apiVersion: policy/v1, kind: PodDisruptionBudget, metadata: {name: keep-one}, spec: {minAvailable: 1, selector: {matchLabels: {app: one}}}}`,
+			event:   upgrade,
+			blocked: "The disruption budget keep-one needs 1 healthy pods",
+		},
+		"a bare Pod does not come back": {
+			cluster: `
+---
+{apiVersion: v1, kind: Pod, metadata: {name: alone}, spec: {nodeName: n1, ` + small + `}}`,
+			event: Crash{Node: "n1"},
+			want:  map[string]Result{"Pod default/alone": Down},
+			why:   "nothing recreates a Pod",
+		},
+		"a StatefulSet waits for its dead machine": {
+			cluster: workload("StatefulSet", "db", "1", `nodeSelector: {kubernetes.io/hostname: n1}, `+small),
+			event:   Crash{Node: "n1"},
+			want:    map[string]Result{"StatefulSet default/db": Down},
+			why:     "does not replace db-0",
+		},
+		"a crash elsewhere pushes a healthy Pod out": {
+			cluster: workload("Deployment", "vip", "1", `priorityClassName: high, affinity: {nodeAffinity: {preferredDuringSchedulingIgnoredDuringExecution: [{weight: 100, preference: {matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [n1]}]}}]}}, containers: [{name: c, image: i, resources: {requests: {memory: 3Gi}}}]`) +
+				workload("Deployment", "victim", "1", `nodeSelector: {kubernetes.io/hostname: n2}, containers: [{name: c, image: i, resources: {requests: {memory: 3Gi}}}]`),
+			event: Crash{Node: "n1"},
+			want:  map[string]Result{"Deployment default/vip": Interrupted, "Deployment default/victim": Down},
+			why:   "pushed out by a Pod with higher priority",
+		},
+	}
+	bin, err := kube.Binaries(t.Context(), os.Stderr)
+	if err != nil {
+		t.Skip(err)
+	}
+	slots := make(chan struct{}, 3)
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			file := filepath.Join(t.TempDir(), "cluster.yaml")
+			if err := os.WriteFile(file, []byte(twoMachines+c.cluster), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			objects, err := snapshot.Load(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			run, err := once(context.Background(), bin, objects, nil, c.event)
+			if err != nil || run.Unknown != "" {
+				t.Fatalf("no result: %v %s", err, run.Unknown)
+			}
+			if c.blocked == "" && run.Blocked != "" || !strings.Contains(run.Blocked, c.blocked) {
+				t.Errorf("blocked: %q, want %q", run.Blocked, c.blocked)
+			}
+			why := ""
+			if len(run.Effects) == 0 {
+				t.Error("nothing was judged")
+			}
+			for _, e := range run.Effects {
+				if e.Result != c.want[e.Workload] {
+					t.Errorf("%s is %s, want %s", e.Workload, e.Result, c.want[e.Workload])
+				}
+				why += e.Why + "\n"
+			}
+			if !strings.Contains(why, c.why) {
+				t.Errorf("reasons are %q, want %q", why, c.why)
+			}
+		})
+	}
+}
