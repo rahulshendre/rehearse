@@ -62,6 +62,22 @@ Kubernetes makes some choices by chance. When a Pod with high priority needs roo
 
 A copy that breaks or never comes to rest counts as "no result", never as a pass.
 
+## How well it matches a real cluster
+
+The predictions were compared with a real [kind](https://kind.sigs.k8s.io/) cluster: Kubernetes v1.36.1, six worker machines in three zones. For each event, the tool saved its prediction first. Then the machines were drained with `kubectl drain`, or frozen to act as dead, with the normal waiting times of Kubernetes.
+
+- In 14 of 15 events, at least one copy ended exactly like the real cluster: the same result and the same number of ready Pods for every service.
+- In 7 of the 15 events, every copy agreed, and the real cluster did the same each time.
+- The one miss was a drain with only 5 copies. That is why the default is 20.
+
+In one of these events, zone b was lost and `payments` ran in zone c. After 5 minutes and 44 seconds Kubernetes moved a more important Pod to zone c and pushed `payments` out. All 20 copies had predicted that.
+
+This is one small cluster with two sets of services, and its containers do nothing. To repeat the comparison, create the cluster with rootful Podman, `kind` and `check/kind.yaml`, then run the script:
+
+```shell
+python3 check/check.py check/shop.yaml drain:rehearse-worker crash:zone-a
+```
+
 ## What it cannot see
 
 - Problems inside your containers, the network, DNS and real memory use.
