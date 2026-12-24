@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -31,6 +32,7 @@ import (
 const usage = `Usage:
   rehearse snapshot <file>   read the current cluster and write it to a file
   rehearse upgrade <file>    replace every machine by a new one, as a cloud upgrade does
+  rehearse drain <file>      empty each machine in turn
   rehearse crash <file>      lose each machine in turn, or each zone with --zones
 
 Add --help after a command to see its flags.
@@ -64,9 +66,11 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 	parallel := flags.Int("parallel", 3, "copies that run at the same time, about 700 MB of memory each")
 	kubeContext := flags.String("context", "", "snapshot: context in your kubeconfig")
 	zones := flags.Bool("zones", false, "crash: lose whole zones instead of single machines")
+	only := flags.String("only", "", "drain and crash: a single machine, or a single zone with --zones")
+	asJSON := flags.Bool("json", false, "print every run as JSON")
 	atOnce := flags.Int("at-once", 1, "upgrade: machines emptied at the same time")
 	extra := flags.Int("extra", 0, "upgrade: new machines started first (default two for each zone)")
-	podStart := flags.Duration("pod-start", 20*time.Second, "upgrade: how long your Pods need to become ready")
+	podStart := flags.Duration("pod-start", 20*time.Second, "drain and upgrade: how long your Pods need to become ready")
 	var cpu, memory resource.QuantityValue
 	with := flags.String("with", "", "file with changes to try: the same events run again with them")
 	flags.Var(&cpu, "reserve-cpu", "upgrade: CPU that a new machine keeps for itself on top of the old amount")
@@ -81,10 +85,13 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 		return errors.New("--runs, --parallel and --at-once must be at least 1")
 	}
 
+	if *zones && command != "crash" {
+		return errors.New("--zones only works with crash")
+	}
 	if command == "snapshot" {
 		return take(ctx, *kubeContext, file, out)
 	}
-	if command != "upgrade" && command != "crash" {
+	if !slices.Contains([]string{"upgrade", "drain", "crash"}, command) {
 		fmt.Fprint(log, usage)
 		return fmt.Errorf("unknown command %q", command)
 	}
@@ -119,12 +126,24 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 				return errors.New("no machine has the label topology.kubernetes.io/zone")
 			}
 			for _, z := range inZones {
-				tests = append(tests, test{"lose zone " + z, rehearse.Crash{Zone: z}})
+				if *only == "" || z == *only {
+					tests = append(tests, test{"lose zone " + z, rehearse.Crash{Zone: z}})
+				}
 			}
 		} else {
 			for _, n := range nodes {
-				tests = append(tests, test{"lose " + n, rehearse.Crash{Node: n}})
+				if *only != "" && n != *only {
+					continue
+				}
+				if command == "drain" {
+					tests = append(tests, test{"drain " + n, rehearse.Drain{Node: n, PodStart: *podStart}})
+				} else {
+					tests = append(tests, test{"lose " + n, rehearse.Crash{Node: n}})
+				}
 			}
+		}
+		if len(tests) == 0 {
+			return fmt.Errorf("the cluster has no %q", *only)
 		}
 	}
 	runner := rehearse.Runner{Bin: bin, Log: log, Slots: make(chan struct{}, *parallel)}
@@ -146,10 +165,19 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 		report := <-pairs[i].before
 		if *with != "" {
 			after := <-pairs[i].after
-			compare(out, t.name, *with, report, after)
+			if *asJSON {
+				err = errors.Join(printJSON(out, t.name, report), printJSON(out, t.name+" with "+*with, after))
+			} else {
+				compare(out, t.name, *with, report, after)
+			}
 			report = after
+		} else if *asJSON {
+			err = printJSON(out, t.name, report)
 		} else {
 			show(out, t.name, report)
+		}
+		if err != nil {
+			return err
 		}
 		hurt = hurt || !report.Passed()
 	}
@@ -216,6 +244,11 @@ func show(out io.Writer, name string, r rehearse.Report) {
 		fmt.Fprintf(w, "  %s\t%s\t%s\n", l.Workload, verdict(l, r.Runs), l.Worst.Why)
 	}
 	w.Flush()
+}
+
+// printJSON writes one line for each event.
+func printJSON(out io.Writer, name string, r rehearse.Report) error {
+	return json.NewEncoder(out).Encode(map[string]any{"event": name, "runs": r.All})
 }
 
 func compare(out io.Writer, name, with string, before, after rehearse.Report) {

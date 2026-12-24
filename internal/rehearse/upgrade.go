@@ -16,7 +16,6 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
-	"k8s.io/apimachinery/pkg/types"
 
 	"github.com/rahulshendre/rehearse/internal/kube"
 )
@@ -88,8 +87,7 @@ func (u Upgrade) replace(ctx context.Context, c *kube.Copy, w *watcher, old []co
 		return "", err
 	}
 	for _, n := range old {
-		cordon := []byte(`{"spec":{"unschedulable":true}}`)
-		if _, err := c.Client.CoreV1().Nodes().Patch(ctx, n.Name, types.MergePatchType, cordon, metav1.PatchOptions{}); err != nil {
+		if err := cordon(ctx, c, n.Name); err != nil {
 			return "", err
 		}
 	}
@@ -99,7 +97,7 @@ func (u Upgrade) replace(ctx context.Context, c *kube.Copy, w *watcher, old []co
 		errs := make([]error, len(batch))
 		var wg sync.WaitGroup
 		for i, n := range batch {
-			wg.Go(func() { blocked[i], errs[i] = u.empty(ctx, c, w, n.Name) })
+			wg.Go(func() { blocked[i], errs[i] = empty(ctx, c, w, n.Name, u.PodStart/speedUp) })
 		}
 		wg.Wait()
 		if err := errors.Join(errs...); err != nil {
@@ -122,8 +120,8 @@ func (u Upgrade) replace(ctx context.Context, c *kube.Copy, w *watcher, old []co
 }
 
 // empty evicts every Pod from a machine and respects disruption budgets.
-func (u Upgrade) empty(ctx context.Context, c *kube.Copy, w *watcher, node string) (string, error) {
-	stuck := max(2*u.PodStart/speedUp, 0) + 3*time.Second
+func empty(ctx context.Context, c *kube.Copy, w *watcher, node string, podStart time.Duration) (string, error) {
+	stuck := 2*podStart + 3*time.Second
 	for {
 		pods, err := w.pods.List(labels.Everything())
 		if err != nil {

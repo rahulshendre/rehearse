@@ -8,6 +8,9 @@ import (
 // Result is what happened to one workload in one run, from good to bad.
 type Result int
 
+// MarshalText writes the name of the result into JSON.
+func (r Result) MarshalText() ([]byte, error) { return []byte(r.String()), nil }
+
 const (
 	Fine Result = iota
 	// Interrupted means no Pod was ready at some moment, and it recovered.
@@ -72,6 +75,8 @@ type Line struct {
 
 // Report sums up repeated runs of one rehearsal.
 type Report struct {
+	// All holds every run as it happened.
+	All []Run
 	// Runs counts the copies in which the event took place.
 	Runs    int
 	Unknown []string
@@ -106,7 +111,7 @@ func (r Report) ByWorkload() map[string]Line {
 // Summarize combines runs. Runs that prove nothing are counted apart and never
 // as a pass.
 func Summarize(runs []Run) Report {
-	rep := Report{Short: map[string]int{}, Crowded: map[string]int{}}
+	rep := Report{All: runs, Short: map[string]int{}, Crowded: map[string]int{}}
 	lines := map[string]*Line{}
 	for _, run := range runs {
 		if run.Unknown != "" {

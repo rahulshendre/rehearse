@@ -44,6 +44,7 @@ The change protects `orders` from losing zone a, but both Pods can now land in z
 |---|---|
 | `rehearse snapshot <file>` | Reads the cluster of your current context and writes it to `<file>` |
 | `rehearse upgrade <file>` | Replaces every machine by a new one, the way [Amazon EKS documents it](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html) |
+| `rehearse drain <file>` | Empties each machine in turn, as `kubectl drain` does |
 | `rehearse crash <file>` | Loses each machine in turn, or each zone with `--zones` |
 
 `<file>` is a snapshot, or YAML that you write by hand. Add `--with <changes>` to run the same events again with your changes. Run a command with `--help` to see all flags.

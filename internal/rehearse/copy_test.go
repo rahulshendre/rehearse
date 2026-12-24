@@ -61,6 +61,12 @@ func TestRealKubernetes(t *testing.T) {
 			event:   upgrade,
 			blocked: "The disruption budget keep-one needs 1 healthy pods",
 		},
+		"a drain moves a single Pod": {
+			cluster: workload("Deployment", "one", "1", `affinity: {nodeAffinity: {preferredDuringSchedulingIgnoredDuringExecution: [{weight: 100, preference: {matchExpressions: [{key: kubernetes.io/hostname, operator: In, values: [n1]}]}}]}}, `+small),
+			event:   Drain{Node: "n1", PodStart: 20 * time.Second},
+			want:    map[string]Result{"Deployment default/one": Interrupted},
+			why:     "its only Pod had to move",
+		},
 		"a bare Pod does not come back": {
 			cluster: `
 ---
