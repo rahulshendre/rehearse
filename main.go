@@ -286,7 +286,13 @@ func verdict(l rehearse.Line, runs int) string {
 	if l.Hurt == 0 {
 		return fmt.Sprintf("fine in %d of %d", runs, runs)
 	}
-	return fmt.Sprintf("%s in %d of %d, %d/%d left", l.Worst.Result, l.Hurt, runs, l.Worst.Ready, l.Worst.Before)
+	var parts []string
+	for _, r := range []rehearse.Result{rehearse.Down, rehearse.Short, rehearse.Interrupted} {
+		if n := l.Times[r]; n > 0 {
+			parts = append(parts, fmt.Sprintf("%s in %d", r, n))
+		}
+	}
+	return fmt.Sprintf("%s of %d, %d/%d left", strings.Join(parts, " and "), runs, l.Worst.Ready, l.Worst.Before)
 }
 
 func remarks(out io.Writer, r rehearse.Report) {

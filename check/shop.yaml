@@ -1,0 +1,161 @@
+# The example shop at a quarter of the memory, with containers that run.
+---
+# A small shop: six machines in three zones, about 81% of the memory in use.
+# Every workload has a common weakness, except web.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: important
+value: 100000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: shop
+spec:
+  replicas: 6
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels: {app: web}
+      containers:
+      - name: web
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 512Mi}
+---
+# One Pod only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: payments}
+  template:
+    metadata:
+      labels: {app: payments}
+    spec:
+      containers:
+      - name: payments
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 1536Mi}
+---
+# Two Pods, both tied to zone a.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: orders}
+  template:
+    metadata:
+      labels: {app: orders}
+    spec:
+      nodeSelector:
+        topology.kubernetes.io/zone: a
+      containers:
+      - name: orders
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 1Gi}
+---
+# May push other Pods out when room is short.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-check
+  namespace: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: fraud-check}
+  template:
+    metadata:
+      labels: {app: fraud-check}
+    spec:
+      priorityClassName: important
+      containers:
+      - name: fraud-check
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 1536Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports
+  namespace: shop
+spec:
+  replicas: 4
+  selector:
+    matchLabels: {app: reports}
+  template:
+    metadata:
+      labels: {app: reports}
+    spec:
+      containers:
+      - name: reports
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: checkout}
+  template:
+    metadata:
+      labels: {app: checkout}
+    spec:
+      containers:
+      - name: checkout
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: search
+  namespace: shop
+spec:
+  replicas: 3
+  serviceName: search
+  selector:
+    matchLabels: {app: search}
+  template:
+    metadata:
+      labels: {app: search}
+    spec:
+      containers:
+      - name: search
+        image: registry.k8s.io/pause:3.10.1
+        resources:
+          requests: {cpu: 50m, memory: 1Gi}

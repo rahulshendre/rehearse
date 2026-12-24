@@ -18,6 +18,8 @@ type Drain struct {
 
 func (d Drain) options() kube.Options { return kube.Options{PodStart: d.PodStart / speedUp} }
 
+func (d Drain) hits(_ *watcher, node string) bool { return node == d.Node }
+
 func (d Drain) happen(ctx context.Context, c *kube.Copy, w *watcher) (string, error) {
 	if err := cordon(ctx, c, d.Node); err != nil {
 		return "", err

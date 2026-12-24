@@ -1,0 +1,67 @@
+# A real cluster on one computer: six workers in three zones. Every worker sees
+# all memory of the computer, so most of it is reserved to leave about 4Gi.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: rehearse
+nodes:
+- role: control-plane
+- role: worker
+  labels:
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+  kubeadmConfigPatches:
+  - |
+    kind: JoinConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        system-reserved: memory=1801Mi
+- role: worker
+  labels:
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+  kubeadmConfigPatches:
+  - |
+    kind: JoinConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        system-reserved: memory=1801Mi
+- role: worker
+  labels:
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+  kubeadmConfigPatches:
+  - |
+    kind: JoinConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        system-reserved: memory=1801Mi
+- role: worker
+  labels:
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+  kubeadmConfigPatches:
+  - |
+    kind: JoinConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        system-reserved: memory=1801Mi
+- role: worker
+  labels:
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+  kubeadmConfigPatches:
+  - |
+    kind: JoinConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        system-reserved: memory=1801Mi
+- role: worker
+  labels:
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+  kubeadmConfigPatches:
+  - |
+    kind: JoinConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        system-reserved: memory=1801Mi

@@ -48,6 +48,8 @@ type Effect struct {
 	Ready    int
 	Before   int
 	Why      string
+	// Elsewhere means that none of its Pods ran on a machine that was hit.
+	Elsewhere bool
 	// Crowded means that Pods on several machines ended up on a single one.
 	Crowded bool
 }
@@ -71,6 +73,8 @@ type Line struct {
 	Worst    Effect
 	// Hurt counts the runs in which the workload was not fine.
 	Hurt int
+	// Times counts the runs for each result.
+	Times map[Result]int
 }
 
 // Report sums up repeated runs of one rehearsal.
@@ -138,10 +142,11 @@ func Summarize(runs []Run) Report {
 			}
 			l := lines[e.Workload]
 			if l == nil {
-				l = &Line{Workload: e.Workload}
+				l = &Line{Workload: e.Workload, Times: map[Result]int{}}
 				lines[e.Workload] = l
 			}
 			l.Hurt++
+			l.Times[e.Result]++
 			if e.Result > l.Worst.Result {
 				l.Worst = e
 			}

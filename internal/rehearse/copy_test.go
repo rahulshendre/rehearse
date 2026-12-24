@@ -43,6 +43,8 @@ func TestRealKubernetes(t *testing.T) {
 		want    map[string]Result
 		why     string
 		blocked string
+		// elsewhere names a workload that is hurt without having been there.
+		elsewhere string
 	}{
 		"upgrade interrupts a single Pod": {
 			cluster: workload("Deployment", "one", "1", small),
@@ -87,6 +89,8 @@ func TestRealKubernetes(t *testing.T) {
 			event: Crash{Node: "n1"},
 			want:  map[string]Result{"Deployment default/vip": Interrupted, "Deployment default/victim": Down},
 			why:   "pushed out by a Pod with higher priority",
+
+			elsewhere: "Deployment default/victim",
 		},
 	}
 	bin, err := kube.Binaries(t.Context(), os.Stderr)
@@ -121,6 +125,9 @@ func TestRealKubernetes(t *testing.T) {
 			for _, e := range run.Effects {
 				if e.Result != c.want[e.Workload] {
 					t.Errorf("%s is %s, want %s", e.Workload, e.Result, c.want[e.Workload])
+				}
+				if e.Elsewhere != (e.Workload == c.elsewhere) {
+					t.Errorf("%s: Elsewhere is %t", e.Workload, e.Elsewhere)
 				}
 				why += e.Why + "\n"
 			}

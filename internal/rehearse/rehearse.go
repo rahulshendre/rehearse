@@ -44,6 +44,8 @@ type Event interface {
 	// happen makes the event take place in one copy. It returns a reason when
 	// the event itself could not finish.
 	happen(ctx context.Context, c *kube.Copy, w *watcher) (blocked string, err error)
+	// hits reports, after the event, whether it took this machine away.
+	hits(w *watcher, node string) bool
 }
 
 // apply merges a partial object into the one that exists, or creates it.
@@ -162,6 +164,10 @@ func once(ctx context.Context, bin string, objects, changes []snapshot.Object, e
 		var lowest int
 		e.Ready, lowest = w.count(name)
 		e.Result = judge(e.Before, lowest, e.Ready)
+		e.Elsewhere = e.Result != Fine
+		for node := range before[name].nodes {
+			e.Elsewhere = e.Elsewhere && !event.hits(w, node)
+		}
 		if e.Result != Fine {
 			e.Why = why(name, e)
 		}
@@ -303,6 +309,9 @@ func explain(ctx context.Context, c *kube.Copy, w *watcher) func(string, Effect)
 	}
 	return func(name string, e Effect) string {
 		var parts []string
+		if e.Elsewhere {
+			parts = append(parts, "none of its Pods ran there")
+		}
 		_, path, _ := strings.Cut(name, " ")
 		for pod := range pushed {
 			// Pod names start with the name of their workload.

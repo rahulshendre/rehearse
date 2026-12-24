@@ -25,6 +25,8 @@ func (Crash) options() kube.Options {
 	return kube.Options{PodStart: 500 * time.Millisecond, FastCrash: true}
 }
 
+func (Crash) hits(w *watcher, node string) bool { return w.isDead(node) }
+
 func (e Crash) happen(ctx context.Context, c *kube.Copy, w *watcher) (string, error) {
 	list, err := c.Client.CoreV1().Nodes().List(ctx, metav1.ListOptions{})
 	if err != nil {

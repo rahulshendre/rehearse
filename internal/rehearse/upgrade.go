@@ -44,6 +44,9 @@ var poolLabels = []string{"eks.amazonaws.com/nodegroup", "cloud.google.com/gke-n
 
 func (u Upgrade) options() kube.Options { return kube.Options{PodStart: u.PodStart / speedUp} }
 
+// An upgrade replaces every machine.
+func (Upgrade) hits(*watcher, string) bool { return true }
+
 func (u Upgrade) happen(ctx context.Context, c *kube.Copy, w *watcher) (string, error) {
 	list, err := c.Client.CoreV1().Nodes().List(ctx, metav1.ListOptions{})
 	if err != nil {
