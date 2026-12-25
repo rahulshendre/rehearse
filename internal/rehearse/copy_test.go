@@ -115,7 +115,7 @@ func TestRealKubernetes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			run, err := once(context.Background(), bin, nil, objects, nil, c.event)
+			run, err := Runner{Bin: bin}.once(context.Background(), objects, nil, c.event)
 			if err != nil || run.Unknown != "" {
 				t.Fatalf("no result: %v %s", err, run.Unknown)
 			}
@@ -161,7 +161,8 @@ func TestAlongside(t *testing.T) {
 	event := Drain{Node: "n1", PodStart: 20 * time.Second}
 
 	seen := filepath.Join(t.TempDir(), "seen")
-	run, err := once(t.Context(), bin, []string{"sh", "-c", `cp "$KUBECONFIG" "$0" && exec sleep 300`, seen}, objects, nil, event)
+	r := Runner{Bin: bin, Alongside: []string{"sh", "-c", `cp "$KUBECONFIG" "$0" && exec sleep 300`, seen}}
+	run, err := r.once(t.Context(), objects, nil, event)
 	if err != nil || run.Unknown != "" {
 		t.Errorf("no result: %v %s", err, run.Unknown)
 	}
@@ -169,8 +170,42 @@ func TestAlongside(t *testing.T) {
 		t.Errorf("the program did not get the address of the copy: %v", err)
 	}
 
-	run, err = once(t.Context(), bin, []string{"sh", "-c", "echo bad settings; exit 1"}, objects, nil, event)
+	r.Alongside = []string{"sh", "-c", "echo bad settings; exit 1"}
+	run, err = r.once(t.Context(), objects, nil, event)
 	if err != nil || !strings.Contains(run.Unknown, "bad settings") {
 		t.Errorf("a program that stopped must give no result: %v %q", err, run.Unknown)
+	}
+}
+
+// The upgrade removes a Pod that nothing recreates. If the crash still finds
+// it, there was no upgrade.
+func TestCrashAfterUpgrade(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts real Kubernetes processes")
+	}
+	bin, err := kube.Binaries(t.Context(), os.Stderr)
+	if err != nil {
+		t.Skip(err)
+	}
+	zones := strings.NewReplacer("hostname: n1", "hostname: n1, topology.kubernetes.io/zone: a", "hostname: n2", "hostname: n2, topology.kubernetes.io/zone: b")
+	spread := `topologySpreadConstraints: [{maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: DoNotSchedule, labelSelector: {matchLabels: {app: two}}}], `
+	file := filepath.Join(t.TempDir(), "cluster.yaml")
+	cluster := zones.Replace(twoMachines) + workload("Deployment", "two", "2", spread+small) + `
+---
+{apiVersion: v1, kind: Pod, metadata: {name: alone}, spec: {nodeName: n1, ` + small + `}}`
+	if err := os.WriteFile(file, []byte(cluster), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	objects, err := snapshot.Load(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := Runner{Bin: bin, First: BeforeCrash(Upgrade{AtOnce: 1})}
+	run, err := r.once(t.Context(), objects, nil, Crash{Zone: "a"})
+	if err != nil || run.Unknown != "" {
+		t.Fatalf("no result: %v %s", err, run.Unknown)
+	}
+	if len(run.Effects) != 1 || run.Effects[0].Workload != "Deployment default/two" || run.Effects[0].Result != Short {
+		t.Errorf("want only the Deployment, short of one Pod, got %+v", run.Effects)
 	}
 }

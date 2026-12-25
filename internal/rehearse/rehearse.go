@@ -79,6 +79,9 @@ type Runner struct {
 	Slots chan struct{}
 	// Alongside is a program that runs next to every copy.
 	Alongside []string
+	// First happens in every copy before the event. What it does to the
+	// workloads does not count.
+	First Event
 }
 
 // Repeat runs an event on several fresh copies. Each copy rolls out the changes
@@ -91,7 +94,7 @@ func (r Runner) Repeat(ctx context.Context, name string, objects, changes []snap
 			r.Slots <- struct{}{}
 			defer func() { <-r.Slots }()
 			began := time.Now()
-			run, err := once(ctx, r.Bin, r.Alongside, objects, changes, event)
+			run, err := r.once(ctx, objects, changes, event)
 			if err != nil {
 				run = Run{Unknown: err.Error()}
 			}
@@ -103,15 +106,15 @@ func (r Runner) Repeat(ctx context.Context, name string, objects, changes []snap
 	return out
 }
 
-func once(ctx context.Context, bin string, alongside []string, objects, changes []snapshot.Object, event Event) (Run, error) {
+func (r Runner) once(ctx context.Context, objects, changes []snapshot.Object, event Event) (Run, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	opts := event.options()
-	opts.Alongside = alongside
+	opts.Alongside = r.Alongside
 	if opts.FastCrash {
 		objects, changes = impatient(objects), impatient(changes)
 	}
-	c, err := kube.Start(ctx, bin, objects, opts)
+	c, err := kube.Start(ctx, r.Bin, objects, opts)
 	if c != nil {
 		defer c.Stop()
 	}
@@ -140,6 +143,18 @@ func once(ctx context.Context, bin string, alongside []string, objects, changes 
 				return Run{Stuck: reason}, nil
 			}
 			return Run{Unknown: "the copy never came to rest after the change: " + moving}, nil
+		}
+	}
+	if r.First != nil {
+		blocked, err := r.First.happen(ctx, c, w)
+		if err != nil {
+			return Run{}, err
+		}
+		if blocked != "" {
+			return Run{Unknown: "what comes before the test did not finish: " + blocked}, nil
+		}
+		if moving := rest(ctx, c, w); moving != "" {
+			return Run{Unknown: "the copy never came to rest before the test: " + moving}, nil
 		}
 	}
 	w.begin()

@@ -21,8 +21,17 @@ type Crash struct {
 	Zone string
 }
 
+// How long a Pod needs to start in a copy that crashes.
+const crashPodStart = 500 * time.Millisecond
+
+// BeforeCrash is an upgrade that fits into a copy that crashes later.
+func BeforeCrash(u Upgrade) Upgrade {
+	u.PodStart = crashPodStart * speedUp
+	return u
+}
+
 func (Crash) options() kube.Options {
-	return kube.Options{PodStart: 500 * time.Millisecond, FastCrash: true}
+	return kube.Options{PodStart: crashPodStart, FastCrash: true}
 }
 
 func (Crash) hits(w *watcher, node string) bool { return w.isDead(node) }

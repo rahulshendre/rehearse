@@ -66,6 +66,7 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 	parallel := flags.Int("parallel", 3, "copies that run at the same time, about 700 MB of memory each")
 	kubeContext := flags.String("context", "", "snapshot: context in your kubeconfig")
 	zones := flags.Bool("zones", false, "crash: lose whole zones instead of single machines")
+	upgraded := flags.Bool("after-upgrade", false, "crash with --zones: every copy goes through an upgrade first")
 	only := flags.String("only", "", "drain and crash: a single machine, or a single zone with --zones")
 	asJSON := flags.Bool("json", false, "print every run as JSON")
 	atOnce := flags.Int("at-once", 1, "upgrade: machines emptied at the same time")
@@ -89,6 +90,9 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 
 	if *zones && command != "crash" {
 		return errors.New("--zones only works with crash")
+	}
+	if *upgraded && !*zones {
+		return errors.New("--after-upgrade only works with crash --zones")
 	}
 	if command == "snapshot" {
 		return take(ctx, *kubeContext, file, out)
@@ -117,10 +121,11 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 		event rehearse.Event
 	}
 	var tests []test
+	upgrade := rehearse.Upgrade{
+		AtOnce: *atOnce, Extra: *extra, PodStart: *podStart, Stall: *stall, ReserveCPU: cpu.Quantity, ReserveMemory: memory.Quantity,
+	}
 	if command == "upgrade" {
-		tests = append(tests, test{"upgrade", rehearse.Upgrade{
-			AtOnce: *atOnce, Extra: *extra, PodStart: *podStart, Stall: *stall, ReserveCPU: cpu.Quantity, ReserveMemory: memory.Quantity,
-		}})
+		tests = append(tests, test{"upgrade", upgrade})
 	} else {
 		nodes, inZones := machines(objects)
 		if *zones {
@@ -129,7 +134,11 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 			}
 			for _, z := range inZones {
 				if *only == "" || z == *only {
-					tests = append(tests, test{"lose zone " + z, rehearse.Crash{Zone: z}})
+					name := "lose zone " + z
+					if *upgraded {
+						name += " after an upgrade"
+					}
+					tests = append(tests, test{name, rehearse.Crash{Zone: z}})
 				}
 			}
 		} else {
@@ -149,6 +158,9 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 		}
 	}
 	runner := rehearse.Runner{Bin: bin, Log: log, Slots: make(chan struct{}, *parallel), Alongside: strings.Fields(*alongside)}
+	if *upgraded {
+		runner.First = rehearse.BeforeCrash(upgrade)
+	}
 	begin := func(name string, changes []snapshot.Object, event rehearse.Event) <-chan rehearse.Report {
 		done := make(chan rehearse.Report, 1)
 		go func() { done <- rehearse.Summarize(runner.Repeat(ctx, name, objects, changes, event, *runs)) }()
