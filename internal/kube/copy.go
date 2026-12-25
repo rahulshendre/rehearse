@@ -68,6 +68,9 @@ type Options struct {
 	// FastCrash makes Kubernetes notice a silent machine after 5 seconds
 	// instead of 50, and give up on it after 3 seconds instead of 300.
 	FastCrash bool
+	// Alongside is a program with its arguments that runs next to the copy, such
+	// as a controller of your cluster. KUBECONFIG leads it to the copy.
+	Alongside []string
 }
 
 // Start brings up a store and an API server, writes the objects, and then
@@ -85,7 +88,15 @@ func Start(ctx context.Context, bin string, objects []snapshot.Object, opts Opti
 	if err := c.write(ctx, objects); err != nil {
 		return c, err
 	}
-	return c, c.startControllers(opts)
+	if err := c.startControllers(opts); err != nil {
+		return c, err
+	}
+	if len(opts.Alongside) > 0 {
+		cmd := exec.Command(opts.Alongside[0], opts.Alongside[1:]...)
+		cmd.Env = append(os.Environ(), "KUBECONFIG="+c.file("kubeconfig"))
+		return c, c.start("alongside", cmd)
+	}
+	return c, nil
 }
 
 // Stop ends every process and deletes the files of the copy.
@@ -252,13 +263,18 @@ func (c *Copy) startControllers(opts Options) error {
 func (c *Copy) file(name string) string { return filepath.Join(c.dir, name) }
 
 func (c *Copy) run(name string, args ...string) error {
+	cmd := exec.Command(filepath.Join(c.bin, name), args...)
+	cmd.Dir = c.dir
+	return c.start(name, cmd)
+}
+
+func (c *Copy) start(name string, cmd *exec.Cmd) error {
 	log, err := os.Create(c.file(name + ".log"))
 	if err != nil {
 		return err
 	}
 	defer log.Close()
-	cmd := exec.Command(filepath.Join(c.bin, name), args...)
-	cmd.Dir, cmd.Stdout, cmd.Stderr = c.dir, log, log
+	cmd.Stdout, cmd.Stderr = log, log
 	if err := cmd.Start(); err != nil {
 		return err
 	}

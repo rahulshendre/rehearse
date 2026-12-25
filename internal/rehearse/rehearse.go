@@ -77,6 +77,8 @@ type Runner struct {
 	Bin   string
 	Log   io.Writer
 	Slots chan struct{}
+	// Alongside is a program that runs next to every copy.
+	Alongside []string
 }
 
 // Repeat runs an event on several fresh copies. Each copy rolls out the changes
@@ -89,7 +91,7 @@ func (r Runner) Repeat(ctx context.Context, name string, objects, changes []snap
 			r.Slots <- struct{}{}
 			defer func() { <-r.Slots }()
 			began := time.Now()
-			run, err := once(ctx, r.Bin, objects, changes, event)
+			run, err := once(ctx, r.Bin, r.Alongside, objects, changes, event)
 			if err != nil {
 				run = Run{Unknown: err.Error()}
 			}
@@ -101,10 +103,11 @@ func (r Runner) Repeat(ctx context.Context, name string, objects, changes []snap
 	return out
 }
 
-func once(ctx context.Context, bin string, objects, changes []snapshot.Object, event Event) (Run, error) {
+func once(ctx context.Context, bin string, alongside []string, objects, changes []snapshot.Object, event Event) (Run, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	opts := event.options()
+	opts.Alongside = alongside
 	if opts.FastCrash {
 		objects, changes = impatient(objects), impatient(changes)
 	}

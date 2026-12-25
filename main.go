@@ -70,9 +70,11 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 	asJSON := flags.Bool("json", false, "print every run as JSON")
 	atOnce := flags.Int("at-once", 1, "upgrade: machines emptied at the same time")
 	extra := flags.Int("extra", 0, "upgrade: new machines started first (default two for each zone)")
+	stall := flags.Duration("stall", 0, "upgrade: how long it hangs after the first new machines, with all old ones cordoned")
 	podStart := flags.Duration("pod-start", 20*time.Second, "drain and upgrade: how long your Pods need to become ready")
 	var cpu, memory resource.QuantityValue
 	with := flags.String("with", "", "file with changes to try: the same events run again with them")
+	alongside := flags.String("alongside", "", "command to run next to every copy, such as a controller; KUBECONFIG leads it to the copy, where waiting times are 20 times shorter")
 	flags.Var(&cpu, "reserve-cpu", "upgrade: CPU that a new machine keeps for itself on top of the old amount")
 	flags.Var(&memory, "reserve-memory", "upgrade: memory that a new machine keeps for itself on top of the old amount")
 	if strings.HasPrefix(file, "-") {
@@ -117,7 +119,7 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 	var tests []test
 	if command == "upgrade" {
 		tests = append(tests, test{"upgrade", rehearse.Upgrade{
-			AtOnce: *atOnce, Extra: *extra, PodStart: *podStart, ReserveCPU: cpu.Quantity, ReserveMemory: memory.Quantity,
+			AtOnce: *atOnce, Extra: *extra, PodStart: *podStart, Stall: *stall, ReserveCPU: cpu.Quantity, ReserveMemory: memory.Quantity,
 		}})
 	} else {
 		nodes, inZones := machines(objects)
@@ -146,7 +148,7 @@ func run(ctx context.Context, args []string, out, log io.Writer) error {
 			return fmt.Errorf("the cluster has no %q", *only)
 		}
 	}
-	runner := rehearse.Runner{Bin: bin, Log: log, Slots: make(chan struct{}, *parallel)}
+	runner := rehearse.Runner{Bin: bin, Log: log, Slots: make(chan struct{}, *parallel), Alongside: strings.Fields(*alongside)}
 	begin := func(name string, changes []snapshot.Object, event rehearse.Event) <-chan rehearse.Report {
 		done := make(chan rehearse.Report, 1)
 		go func() { done <- rehearse.Summarize(runner.Repeat(ctx, name, objects, changes, event, *runs)) }()

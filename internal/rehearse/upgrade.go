@@ -34,6 +34,9 @@ type Upgrade struct {
 	// ReserveCPU and ReserveMemory are what a new machine keeps for itself on
 	// top of what an old one keeps.
 	ReserveCPU, ReserveMemory resource.Quantity
+	// Stall makes the upgrade hang for this long after the first new machines:
+	// no more of them join, and the old ones take no new Pods.
+	Stall time.Duration
 }
 
 // pause is how long EKS waits between emptying a machine and removing it.
@@ -93,6 +96,10 @@ func (u Upgrade) replace(ctx context.Context, c *kube.Copy, w *watcher, old []co
 		if err := cordon(ctx, c, n.Name); err != nil {
 			return "", err
 		}
+	}
+	if u.Stall > 0 {
+		time.Sleep(u.Stall / speedUp)
+		return "", nil
 	}
 	rand.Shuffle(len(old), func(i, j int) { old[i], old[j] = old[j], old[i] })
 	for batch := range slices.Chunk(old, u.AtOnce) {

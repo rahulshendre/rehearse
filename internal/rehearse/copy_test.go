@@ -52,6 +52,10 @@ func TestRealKubernetes(t *testing.T) {
 			want:    map[string]Result{"Deployment default/one": Interrupted},
 			why:     "its only Pod had to move",
 		},
+		"an upgrade that hangs moves nothing by itself": {
+			cluster: workload("Deployment", "one", "1", small),
+			event:   Upgrade{AtOnce: 1, Extra: 1, PodStart: 20 * time.Second, Stall: 20 * time.Second},
+		},
 		"upgrade spares two spread Pods": {
 			cluster: workload("Deployment", "two", "2", spread+small),
 			event:   upgrade,
@@ -111,7 +115,7 @@ func TestRealKubernetes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			run, err := once(context.Background(), bin, objects, nil, c.event)
+			run, err := once(context.Background(), bin, nil, objects, nil, c.event)
 			if err != nil || run.Unknown != "" {
 				t.Fatalf("no result: %v %s", err, run.Unknown)
 			}
@@ -135,5 +139,38 @@ func TestRealKubernetes(t *testing.T) {
 				t.Errorf("reasons are %q, want %q", why, c.why)
 			}
 		})
+	}
+}
+
+func TestAlongside(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts real Kubernetes processes")
+	}
+	bin, err := kube.Binaries(t.Context(), os.Stderr)
+	if err != nil {
+		t.Skip(err)
+	}
+	file := filepath.Join(t.TempDir(), "cluster.yaml")
+	if err := os.WriteFile(file, []byte(twoMachines+workload("Deployment", "one", "1", small)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	objects, err := snapshot.Load(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	event := Drain{Node: "n1", PodStart: 20 * time.Second}
+
+	seen := filepath.Join(t.TempDir(), "seen")
+	run, err := once(t.Context(), bin, []string{"sh", "-c", `cp "$KUBECONFIG" "$0" && exec sleep 300`, seen}, objects, nil, event)
+	if err != nil || run.Unknown != "" {
+		t.Errorf("no result: %v %s", err, run.Unknown)
+	}
+	if config, err := os.ReadFile(seen); err != nil || !strings.Contains(string(config), "https://127.0.0.1:") {
+		t.Errorf("the program did not get the address of the copy: %v", err)
+	}
+
+	run, err = once(t.Context(), bin, []string{"sh", "-c", "echo bad settings; exit 1"}, objects, nil, event)
+	if err != nil || !strings.Contains(run.Unknown, "bad settings") {
+		t.Errorf("a program that stopped must give no result: %v %q", err, run.Unknown)
 	}
 }
