@@ -1,0 +1,88 @@
+# What Helm makes of the settings in cloud-platform-terraform-descheduler 0.9.1
+# with chart 0.31.0. Version 0.31.0 reads "profiles", which are the defaults of
+# the chart. It ignores "strategies", which are the settings of the ministry.
+apiVersion: "descheduler/v1alpha2"
+kind: "DeschedulerPolicy"
+profiles:
+- name: default
+  pluginConfig:
+  - args:
+      evictLocalStoragePods: true
+      ignorePvcPods: true
+    name: DefaultEvictor
+  - name: RemoveDuplicates
+  - args:
+      includingInitContainers: true
+      podRestartThreshold: 100
+    name: RemovePodsHavingTooManyRestarts
+  - args:
+      nodeAffinityType:
+      - requiredDuringSchedulingIgnoredDuringExecution
+    name: RemovePodsViolatingNodeAffinity
+  - name: RemovePodsViolatingNodeTaints
+  - name: RemovePodsViolatingInterPodAntiAffinity
+  - name: RemovePodsViolatingTopologySpreadConstraint
+  - args:
+      targetThresholds:
+        cpu: 50
+        memory: 50
+        pods: 50
+      thresholds:
+        cpu: 20
+        memory: 20
+        pods: 20
+    name: LowNodeUtilization
+  plugins:
+    balance:
+      enabled:
+      - RemoveDuplicates
+      - RemovePodsViolatingTopologySpreadConstraint
+      - LowNodeUtilization
+    deschedule:
+      enabled:
+      - RemovePodsHavingTooManyRestarts
+      - RemovePodsViolatingNodeTaints
+      - RemovePodsViolatingNodeAffinity
+      - RemovePodsViolatingInterPodAntiAffinity
+strategies:
+  HighNodeUtilization:
+    enabled: true
+    params:
+      nodeResourceUtilizationThresholds:
+        thresholds:
+          cpu: 15
+          memory: 15
+          pods: 20
+  LowNodeUtilization:
+    enabled: true
+    params:
+      nodeResourceUtilizationThresholds:
+        targetThresholds:
+          cpu: 85
+          memory: 85
+          pods: 90
+        thresholds:
+          cpu: 70
+          memory: 70
+          pods: 75
+  RemoveDuplicates:
+    enabled: false
+  RemovePodsHavingTooManyRestarts:
+    enabled: false
+    params:
+      podsHavingTooManyRestarts:
+        includingInitContainers: true
+        podRestartThreshold: 100
+  RemovePodsViolatingInterPodAntiAffinity:
+    enabled: false
+  RemovePodsViolatingNodeAffinity:
+    enabled: false
+    params:
+      nodeAffinityType:
+      - requiredDuringSchedulingIgnoredDuringExecution
+  RemovePodsViolatingNodeTaints:
+    enabled: false
+  RemovePodsViolatingTopologySpreadConstraint:
+    enabled: false
+    params:
+      includeSoftConstraints: false

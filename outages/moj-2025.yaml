@@ -1,0 +1,1505 @@
+# UK Ministry of Justice, 18 March 2025: during an EKS upgrade the Descheduler
+# evicted the Pods of the cordoned machines. Machine size from their public
+# code, and about a third of their machines. The services are made up.
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-1
+  labels:
+    kubernetes.io/hostname: node-1
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-2
+  labels:
+    kubernetes.io/hostname: node-2
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-3
+  labels:
+    kubernetes.io/hostname: node-3
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-4
+  labels:
+    kubernetes.io/hostname: node-4
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-5
+  labels:
+    kubernetes.io/hostname: node-5
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-6
+  labels:
+    kubernetes.io/hostname: node-6
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-7
+  labels:
+    kubernetes.io/hostname: node-7
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-8
+  labels:
+    kubernetes.io/hostname: node-8
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-9
+  labels:
+    kubernetes.io/hostname: node-9
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-10
+  labels:
+    kubernetes.io/hostname: node-10
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-11
+  labels:
+    kubernetes.io/hostname: node-11
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-12
+  labels:
+    kubernetes.io/hostname: node-12
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-13
+  labels:
+    kubernetes.io/hostname: node-13
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-14
+  labels:
+    kubernetes.io/hostname: node-14
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-15
+  labels:
+    kubernetes.io/hostname: node-15
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-16
+  labels:
+    kubernetes.io/hostname: node-16
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-17
+  labels:
+    kubernetes.io/hostname: node-17
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-18
+  labels:
+    kubernetes.io/hostname: node-18
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-19
+  labels:
+    kubernetes.io/hostname: node-19
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-20
+  labels:
+    kubernetes.io/hostname: node-20
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-21
+  labels:
+    kubernetes.io/hostname: node-21
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "8", memory: 61Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 61Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: live
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: one-pod
+  namespace: live
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: one-pod}
+  template:
+    metadata:
+      labels: {app: one-pod}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: two-pods
+  namespace: live
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: two-pods}
+  template:
+    metadata:
+      labels: {app: two-pods}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: three-pods
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: three-pods}
+  template:
+    metadata:
+      labels: {app: three-pods}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ten-pods
+  namespace: live
+spec:
+  replicas: 10
+  selector:
+    matchLabels: {app: ten-pods}
+  template:
+    metadata:
+      labels: {app: ten-pods}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: three-pods-budget
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: three-pods-budget}
+  template:
+    metadata:
+      labels: {app: three-pods-budget}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: three-pods-budget
+  namespace: live
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {app: three-pods-budget}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-01
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-01}
+  template:
+    metadata:
+      labels: {app: team-01}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-02
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-02}
+  template:
+    metadata:
+      labels: {app: team-02}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-03
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-03}
+  template:
+    metadata:
+      labels: {app: team-03}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-04
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-04}
+  template:
+    metadata:
+      labels: {app: team-04}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-05
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-05}
+  template:
+    metadata:
+      labels: {app: team-05}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-06
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-06}
+  template:
+    metadata:
+      labels: {app: team-06}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-07
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-07}
+  template:
+    metadata:
+      labels: {app: team-07}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-08
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-08}
+  template:
+    metadata:
+      labels: {app: team-08}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-09
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-09}
+  template:
+    metadata:
+      labels: {app: team-09}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-10
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-10}
+  template:
+    metadata:
+      labels: {app: team-10}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-11
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-11}
+  template:
+    metadata:
+      labels: {app: team-11}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-12
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-12}
+  template:
+    metadata:
+      labels: {app: team-12}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-13
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-13}
+  template:
+    metadata:
+      labels: {app: team-13}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-14
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-14}
+  template:
+    metadata:
+      labels: {app: team-14}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-15
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-15}
+  template:
+    metadata:
+      labels: {app: team-15}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-16
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-16}
+  template:
+    metadata:
+      labels: {app: team-16}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-17
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-17}
+  template:
+    metadata:
+      labels: {app: team-17}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-18
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-18}
+  template:
+    metadata:
+      labels: {app: team-18}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-19
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-19}
+  template:
+    metadata:
+      labels: {app: team-19}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-20
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-20}
+  template:
+    metadata:
+      labels: {app: team-20}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-21
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-21}
+  template:
+    metadata:
+      labels: {app: team-21}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-22
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-22}
+  template:
+    metadata:
+      labels: {app: team-22}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-23
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-23}
+  template:
+    metadata:
+      labels: {app: team-23}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-24
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-24}
+  template:
+    metadata:
+      labels: {app: team-24}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-25
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-25}
+  template:
+    metadata:
+      labels: {app: team-25}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-26
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-26}
+  template:
+    metadata:
+      labels: {app: team-26}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-27
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-27}
+  template:
+    metadata:
+      labels: {app: team-27}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-28
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-28}
+  template:
+    metadata:
+      labels: {app: team-28}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-29
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-29}
+  template:
+    metadata:
+      labels: {app: team-29}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-30
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-30}
+  template:
+    metadata:
+      labels: {app: team-30}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-31
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-31}
+  template:
+    metadata:
+      labels: {app: team-31}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-32
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-32}
+  template:
+    metadata:
+      labels: {app: team-32}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-33
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-33}
+  template:
+    metadata:
+      labels: {app: team-33}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-34
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-34}
+  template:
+    metadata:
+      labels: {app: team-34}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-35
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-35}
+  template:
+    metadata:
+      labels: {app: team-35}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-36
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-36}
+  template:
+    metadata:
+      labels: {app: team-36}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-37
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-37}
+  template:
+    metadata:
+      labels: {app: team-37}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-38
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-38}
+  template:
+    metadata:
+      labels: {app: team-38}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-39
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-39}
+  template:
+    metadata:
+      labels: {app: team-39}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-40
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-40}
+  template:
+    metadata:
+      labels: {app: team-40}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-41
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-41}
+  template:
+    metadata:
+      labels: {app: team-41}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-42
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-42}
+  template:
+    metadata:
+      labels: {app: team-42}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-43
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-43}
+  template:
+    metadata:
+      labels: {app: team-43}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-44
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-44}
+  template:
+    metadata:
+      labels: {app: team-44}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-45
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-45}
+  template:
+    metadata:
+      labels: {app: team-45}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-46
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-46}
+  template:
+    metadata:
+      labels: {app: team-46}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-47
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-47}
+  template:
+    metadata:
+      labels: {app: team-47}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-48
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-48}
+  template:
+    metadata:
+      labels: {app: team-48}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-49
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-49}
+  template:
+    metadata:
+      labels: {app: team-49}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-50
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-50}
+  template:
+    metadata:
+      labels: {app: team-50}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-51
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-51}
+  template:
+    metadata:
+      labels: {app: team-51}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-52
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-52}
+  template:
+    metadata:
+      labels: {app: team-52}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-53
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-53}
+  template:
+    metadata:
+      labels: {app: team-53}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-54
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-54}
+  template:
+    metadata:
+      labels: {app: team-54}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-55
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-55}
+  template:
+    metadata:
+      labels: {app: team-55}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-56
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-56}
+  template:
+    metadata:
+      labels: {app: team-56}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-57
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-57}
+  template:
+    metadata:
+      labels: {app: team-57}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-58
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-58}
+  template:
+    metadata:
+      labels: {app: team-58}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-59
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-59}
+  template:
+    metadata:
+      labels: {app: team-59}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: team-60
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: team-60}
+  template:
+    metadata:
+      labels: {app: team-60}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}

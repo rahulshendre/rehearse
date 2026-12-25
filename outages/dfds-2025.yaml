@@ -1,0 +1,173 @@
+# DFDS, 3 March 2025: after a fix, each machine kept more memory for itself, and
+# some Pods of customers found no room. Machine size as in their public test
+# cluster. The services are made up, and so is the share of memory in use: 90%.
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-1
+  labels:
+    kubernetes.io/hostname: node-1
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-2
+  labels:
+    kubernetes.io/hostname: node-2
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-3
+  labels:
+    kubernetes.io/hostname: node-3
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-4
+  labels:
+    kubernetes.io/hostname: node-4
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-5
+  labels:
+    kubernetes.io/hostname: node-5
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-6
+  labels:
+    kubernetes.io/hostname: node-6
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-7
+  labels:
+    kubernetes.io/hostname: node-7
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-8
+  labels:
+    kubernetes.io/hostname: node-8
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-9
+  labels:
+    kubernetes.io/hostname: node-9
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: live
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: large
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: large}
+  template:
+    metadata:
+      labels: {app: large}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: medium
+  namespace: live
+spec:
+  replicas: 12
+  selector:
+    matchLabels: {app: medium}
+  template:
+    metadata:
+      labels: {app: medium}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 300m, memory: 2Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: small
+  namespace: live
+spec:
+  replicas: 77
+  selector:
+    matchLabels: {app: small}
+  template:
+    metadata:
+      labels: {app: small}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 100m, memory: 1Gi}

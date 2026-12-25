@@ -1,0 +1,10 @@
+# What DFDS advised its teams afterwards: no single Pods in production.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: one-pod-a, namespace: live}
+spec: {replicas: 2}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: one-pod-b, namespace: live}
+spec: {replicas: 2}

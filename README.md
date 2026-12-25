@@ -51,6 +51,18 @@ The other two files go further:
 
 Kubernetes makes some choices by chance. When a Pod with high priority needs room and several Pods could make way for it, the scheduler picks one of them almost at random. The same event can then hurt a different service each time, so one copy is not enough. The default is 20 copies for each event. Use `--runs` to change it.
 
+### Upgrades that go wrong
+
+`--stall <time>` makes an upgrade hang: the first new machines join, no more follow, and the old ones take no new Pods for that long.
+
+`--reserve-memory <amount>` and `--reserve-cpu <amount>` make each new machine keep more for itself than the old one did.
+
+### Run your own controllers
+
+A copy contains only the controllers of Kubernetes itself. `--alongside "<command>"` starts one more program next to each copy, such as the Descheduler. `KUBECONFIG` leads the program to the copy, not to your cluster. Pass the variable on if your program does not read it. Waiting times in a copy are 20 times shorter, so shorten the intervals of your program as well. `outages/descheduler.sh` is an example.
+
+If the program stops, that copy counts as "no result".
+
 ## What the results mean
 
 | Result | Meaning |
@@ -78,8 +90,13 @@ This is one small cluster with two sets of services, and its containers do nothi
 python3 check/check.py check/shop.yaml drain:rehearse-worker crash:zone-a
 ```
 
+## Replays of public outages
+
+[`outages/`](outages/README.md) rebuilds three cluster changes that went wrong at DFDS and at the UK Ministry of Justice in 2024 and 2025. It lists what the copies showed, what they did not show, and which numbers are made up.
+
 ## What it cannot see
 
 - Problems inside your containers, the network, DNS and real memory use.
-- Autoscalers, admission webhooks and custom controllers. They are not part of a copy.
+- Autoscalers, admission webhooks and custom controllers, unless you start them with `--alongside`.
+- How long a new machine needs to start. In a copy it is ready at once.
 - How long an outage lasts. Waiting times are shortened.

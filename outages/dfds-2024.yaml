@@ -1,0 +1,211 @@
+# DFDS, 9 April 2024: a machine image update moved every Pod, and production
+# services with a single Pod went down. Machine size as in their public test
+# cluster. The services are made up.
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-1
+  labels:
+    kubernetes.io/hostname: node-1
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-2
+  labels:
+    kubernetes.io/hostname: node-2
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-3
+  labels:
+    kubernetes.io/hostname: node-3
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-4
+  labels:
+    kubernetes.io/hostname: node-4
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-5
+  labels:
+    kubernetes.io/hostname: node-5
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-6
+  labels:
+    kubernetes.io/hostname: node-6
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-7
+  labels:
+    kubernetes.io/hostname: node-7
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: a
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-8
+  labels:
+    kubernetes.io/hostname: node-8
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-9
+  labels:
+    kubernetes.io/hostname: node-9
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: c
+status:
+  allocatable: {cpu: "4", memory: 14Gi, pods: "110"}
+  capacity: {cpu: "4", memory: 14Gi, pods: "110"}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: live
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: one-pod-a
+  namespace: live
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: one-pod-a}
+  template:
+    metadata:
+      labels: {app: one-pod-a}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: one-pod-b
+  namespace: live
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: one-pod-b}
+  template:
+    metadata:
+      labels: {app: one-pod-b}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 500m, memory: 2Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: two-pods
+  namespace: live
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: two-pods}
+  template:
+    metadata:
+      labels: {app: two-pods}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: three-pods
+  namespace: live
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: three-pods}
+  template:
+    metadata:
+      labels: {app: three-pods}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: other-teams
+  namespace: live
+spec:
+  replicas: 40
+  selector:
+    matchLabels: {app: other-teams}
+  template:
+    metadata:
+      labels: {app: other-teams}
+    spec:
+      containers:
+      - name: app
+        image: app
+        resources:
+          requests: {cpu: 250m, memory: 1Gi}
