@@ -51,6 +51,10 @@ The other two files go further:
 
 Kubernetes makes some choices by chance. When a Pod with high priority needs room and several Pods could make way for it, the scheduler picks one of them almost at random. The same event can then hurt a different service each time, so one copy is not enough. The default is 20 copies for each event. Use `--runs` to change it.
 
+### Crash after an upgrade
+
+`rehearse crash <file> --zones --after-upgrade` sends every copy through an upgrade before it loses a zone. An upgrade moves all Pods, so a cluster that survives today can have its Pods in worse places afterwards.
+
 ### Upgrades that go wrong
 
 `--stall <time>` makes an upgrade hang: the first new machines join, no more follow, and the old ones take no new Pods for that long.
@@ -93,6 +97,10 @@ python3 check/check.py check/shop.yaml drain:rehearse-worker crash:zone-a
 ## Replays of public outages
 
 [`outages/`](outages/README.md) rebuilds three cluster changes that went wrong at DFDS and at the UK Ministry of Justice in 2024 and 2025. It lists what the copies showed, what they did not show, and which numbers are made up.
+
+## Files that AI models wrote
+
+[`ai/`](ai/README.md) builds 36 clusters from public Kubernetes files by three AI models, then upgrades them and takes zones away. Every outage hit an app with a single Pod.
 
 ## What it cannot see
 
