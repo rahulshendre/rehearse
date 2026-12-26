@@ -131,9 +131,9 @@ class Watch:
 def judge(before, lowest, after):
     if after == 0:
         return "down"
-    if after < before:
-        return "short"
-    return "interrupted" if lowest == 0 else "fine"
+    if lowest == 0:
+        return "interrupted"
+    return "short" if after < before else "fine"
 
 
 def place(manifest, namespace, wanted):

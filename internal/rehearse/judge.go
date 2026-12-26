@@ -13,16 +13,17 @@ func (r Result) MarshalText() ([]byte, error) { return []byte(r.String()), nil }
 
 const (
 	Fine Result = iota
-	// Interrupted means no Pod was ready at some moment, and it recovered.
-	Interrupted
-	// Short means it still serves, with fewer Pods than it asked for.
+	// Short means it served the whole time, but ends with fewer Pods.
 	Short
+	// Interrupted means no Pod was ready at some moment, and at least one is
+	// ready at the end.
+	Interrupted
 	// Down means no Pod is ready at the end.
 	Down
 )
 
 func (r Result) String() string {
-	return [...]string{"fine", "interrupted", "short", "down"}[r]
+	return [...]string{"fine", "short", "interrupted", "down"}[r]
 }
 
 // judge compares a workload before and after. A workload that was already
@@ -33,10 +34,10 @@ func judge(before, lowest, after int) Result {
 		return Fine
 	case after == 0:
 		return Down
-	case after < before:
-		return Short
 	case lowest == 0:
 		return Interrupted
+	case after < before:
+		return Short
 	}
 	return Fine
 }
