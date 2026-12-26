@@ -20,10 +20,10 @@ APPS = ("Deployment", "StatefulSet", "Pod")
 KINDS = APPS + ("PersistentVolumeClaim", "PodDisruptionBudget", "Service")
 
 
-def base():
+def base(machines=6, cpu="4", memory="16Gi"):
     out = []
-    for i in range(6):
-        name, size = f"node-{i + 1}", {"cpu": "4", "memory": "16Gi", "pods": "110"}
+    for i in range(machines):
+        name, size = f"node-{i + 1}", {"cpu": cpu, "memory": memory, "pods": "110"}
         labels = {"kubernetes.io/hostname": name, "topology.kubernetes.io/region": "eu",
                   "topology.kubernetes.io/zone": "abc"[i % 3], "disktype": "ssd"}
         out.append({"apiVersion": "v1", "kind": "Node", "metadata": {"name": name, "labels": labels},
@@ -68,6 +68,40 @@ def read(file, scenario):
     return docs
 
 
+UNITS = {"Ki": 2**-10, "Mi": 1, "Gi": 2**10, "K": 1e3 / 2**20, "M": 1e6 / 2**20, "G": 1e9 / 2**20}
+
+
+def mebibytes(quantity):
+    number = str(quantity).rstrip("KMGi")
+    return float(number) * UNITS.get(str(quantity)[len(number):], 2**-20)
+
+
+def fill(objects, percent):
+    """Gives every container a memory request and adds services of other teams
+    until the machines are this full."""
+    room = sum(mebibytes(o["status"]["allocatable"]["memory"]) for o in objects if o["kind"] == "Node")
+    used = 0
+    for o in objects:
+        if o["kind"] not in APPS:
+            continue
+        alone = o["kind"] == "Pod"
+        pod = o["spec"] if alone else o["spec"]["template"]["spec"]
+        for c in pod["containers"]:
+            c["resources"] = c.get("resources") or {}
+            limits, asked = c["resources"].get("limits") or {}, c["resources"].get("requests") or {}
+            c["resources"]["requests"] = {"cpu": "100m", "memory": "256Mi", **limits, **asked}
+            used += mebibytes(c["resources"]["requests"]["memory"]) * (1 if alone else o["spec"].get("replicas", 1))
+    objects.append({"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": "other-teams"}})
+    for i in range(round((room * percent / 100 - used) / (3 * 1024))):
+        labels = {"app": f"service-{i + 1}"}
+        container = {"name": "app", "image": "app", "resources": {"requests": {"cpu": "100m", "memory": "1Gi"}}}
+        objects.append({"apiVersion": "apps/v1", "kind": "Deployment",
+                        "metadata": {"name": labels["app"], "namespace": "other-teams"},
+                        "spec": {"replicas": 3, "selector": {"matchLabels": labels},
+                                 "template": {"metadata": {"labels": labels}, "spec": {"containers": [container]}}}})
+    return objects
+
+
 def check(folder, answers):
     """Runs next to a copy and asks its API server about every file."""
     def ask(file):
@@ -101,6 +135,7 @@ def main():
     p.add_argument("--parallel", type=int, default=5)
     p.add_argument("--only", default="", help="only clusters whose name contains this")
     p.add_argument("--after-upgrade", action="store_true", help="upgrade every copy, then lose a zone")
+    p.add_argument("--full", type=int, default=0, help="fill 12 smaller machines to this percentage")
     args = p.parse_args()
     files, clusters = args.out / "files", args.out / "clusters"
     files.mkdir(parents=True, exist_ok=True)
@@ -132,22 +167,25 @@ def main():
     for m in MODELS:
         for q in PROMPTS:
             for r in SAMPLES:
-                name = f"{m}_{q}_{r}"
+                name = f"{m}_{q}_{r}" + (f"-full{args.full}" if args.full else "")
                 done = clusters / (f"{name}-after.json" if args.after_upgrade else f"{name}.json")
                 if args.only not in name or done.exists():
                     continue
-                objects = base()
+                objects = base(12, "2", "8Gi") if args.full else base()
                 for s in SCENARIOS:
                     f = files / f"{s}_{q}_{m}_{r}.yaml"
                     if f.exists() and f.stem not in refused:
                         objects += list(yaml.safe_load_all(f.read_text()))
+                if args.full:
+                    objects = fill(objects, args.full)
                 file = clusters / f"{name}.yaml"
                 file.write_text(yaml.safe_dump_all(objects, sort_keys=False))
                 if args.after_upgrade:
                     lines = tool(args, "crash", file, "--zones", "--after-upgrade", "--runs", args.runs)
                 else:
                     lines = tool(args, "crash", file, "--zones", "--runs", args.runs)
-                    lines += tool(args, "upgrade", file, "--runs", args.runs)
+                    if not args.full:
+                        lines += tool(args, "upgrade", file, "--runs", args.runs)
                 done.write_text(json.dumps(lines))
                 print(name, "done", flush=True)
 
