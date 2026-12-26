@@ -30,4 +30,5 @@ jobs:
     - name: Run the example from the README
       run: |
         go build -o rehearse .
-        ./rehearse crash examples/shop.yaml --zones --only c --with examples/shop-fix.yaml --runs 4 --parallel 2
+        # Exit code 1 means that a service was hurt, which is right for this shop.
+        ./rehearse crash examples/shop.yaml --zones --only c --with examples/shop-fix.yaml --runs 4 --parallel 2 || test $? -eq 1
