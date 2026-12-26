@@ -69,7 +69,7 @@ To see how often that happens, I built five clusters that differ only in the rul
 | Across machines and zones, `DoNotSchedule` | 0 of 300 | 0 of 300 |
 | `podAntiAffinity` by machine, required | 0 of 300 | 0 of 300 |
 
-Placing Pods on different machines by pure chance gives 9% and 2%, which is what I expected before the run.
+Placing Pods on different machines by pure chance gives 9% and 2%, which is what I expected before the run. A [real cluster](../check/README.md#a-rule-that-makes-an-app-less-safe) did the same: 16 of 300 with the rule for machines, 0 of 300 without a rule.
 
 If you spread Pods across machines, add a rule for zones too, or use `podAntiAffinity`, which leaves the built-in constraints on. Those are a preference and not a guarantee, so only a zone rule with `DoNotSchedule` rules the outage out. That strict rule has a price: after a zone was lost, all apps with three Pods stayed at two, because the rule does not let the third Pod into the remaining zones while the dead machines are still listed.
 
