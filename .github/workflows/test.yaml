@@ -1,0 +1,33 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+    - uses: actions/cache@v6
+      with:
+        path: ~/.cache/rehearse
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/kube/binaries.go') }}
+    - run: test -z "$(gofmt -l .)"
+    - run: go vet ./...
+    - run: go test -v ./...
+    - name: Run the example from the README
+      run: |
+        go build -o rehearse .
+        ./rehearse crash examples/shop.yaml --zones --only c --with examples/shop-fix.yaml --runs 4 --parallel 2

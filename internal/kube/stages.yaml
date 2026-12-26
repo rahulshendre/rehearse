@@ -1,3 +1,4 @@
+# Based on the default stages of KWOK v0.8.0, https://github.com/kubernetes-sigs/kwok (Apache-2.0).
 apiVersion: kwok.x-k8s.io/v1alpha1
 kind: Stage
 metadata:

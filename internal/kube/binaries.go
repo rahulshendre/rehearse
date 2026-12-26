@@ -44,6 +44,20 @@ var checksums = map[string]map[string]string{
 		"kube-scheduler":          "a4c4bbfcd18fa843ad220afb84822446a867922dcee4ae5a15b4583d8e378356",
 		"kwok":                    "69a064ec98d37844d9d742b5b28ff57825659a983ccc3e208daa6948b94d64ba",
 	},
+	"linux/amd64": {
+		"etcd":                    "a70fcd635089b723a78c931dcf1a11e5a0673baa56f239030078438909f6bf51",
+		"kube-apiserver":          "9b4dba0a5b945f1fe0ce18f47535c5ff0c46ae384f9222047bce39fe91b6023e",
+		"kube-controller-manager": "41a41cd08f8035661848e883479816d5e65f832a461c004840eb2cd54998af08",
+		"kube-scheduler":          "37729fdcd47c791cbebe413951150f58d36e05cbc759ad77e5cf66196fccbec8",
+		"kwok":                    "f5a4385a2ae1b9dd7f8acae18e002a75c0ebba124ae9d7259aa8dadb50711f46",
+	},
+	"linux/arm64": {
+		"etcd":                    "c2fa6187b464761bc5471109715a35c20d5b7c139ae3a6044673984a44b06e86",
+		"kube-apiserver":          "4652cb7637891e9ca1c639802a3a4e7c658c6291fdaa8bcbd173b0d610a7b290",
+		"kube-controller-manager": "100b2da64ff32467334eab1c9c17eeab16588b7b7de30a3d4c5d8375c43634e4",
+		"kube-scheduler":          "0598118032b5b5780fb1c0f3b79f295ac706dcd4294d2963ca1ea9f388b50b73",
+		"kwok":                    "628f7d277860f524a2a775c217adcc58828e7b59ab0933680315784f1b8b0e37",
+	},
 }
 
 func binaries(goos, goarch string) []binary {
@@ -74,7 +88,7 @@ func Binaries(ctx context.Context, log io.Writer) (string, error) {
 	platform := runtime.GOOS + "/" + runtime.GOARCH
 	sums, ok := checksums[platform]
 	if !ok {
-		return "", fmt.Errorf("no pinned Kubernetes programs for %s yet", platform)
+		return "", fmt.Errorf("rehearse runs on macOS with Apple silicon and on Linux, not on %s", platform)
 	}
 	cache, err := os.UserCacheDir()
 	if err != nil {
