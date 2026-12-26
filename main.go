@@ -56,6 +56,10 @@ func main() {
 }
 
 func run(ctx context.Context, args []string, out, log io.Writer) error {
+	if len(args) == 1 && slices.Contains([]string{"help", "-h", "-help", "--help"}, args[0]) {
+		fmt.Fprint(out, usage)
+		return nil
+	}
 	if len(args) < 2 {
 		fmt.Fprint(log, usage)
 		return errors.New("a command and a file are needed")
@@ -301,7 +305,7 @@ func verdict(l rehearse.Line, runs int) string {
 		return fmt.Sprintf("fine in %d of %d", runs, runs)
 	}
 	var parts []string
-	for _, r := range []rehearse.Result{rehearse.Down, rehearse.Short, rehearse.Interrupted} {
+	for _, r := range []rehearse.Result{rehearse.Down, rehearse.Interrupted, rehearse.Short} {
 		if n := l.Times[r]; n > 0 {
 			parts = append(parts, fmt.Sprintf("%s in %d", r, n))
 		}
