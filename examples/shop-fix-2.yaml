@@ -1,4 +1,18 @@
-# Two Pods instead of one, on different machines.
+# One more machine, so that the other services keep their room.
+apiVersion: v1
+kind: Node
+metadata:
+  name: node-7
+  labels:
+    kubernetes.io/hostname: node-7
+    topology.kubernetes.io/region: eu
+    topology.kubernetes.io/zone: b
+status:
+  allocatable: {cpu: "8", memory: 16Gi, pods: "110"}
+  capacity: {cpu: "8", memory: 16Gi, pods: "110"}
+---
+# Two Pods instead of one, on different machines and in different zones.
+# With this priority, they get a place even when the cluster is full.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,6 +22,7 @@ spec:
   replicas: 2
   template:
     spec:
+      priorityClassName: important
       containers:
       - name: payments
         resources:
@@ -15,6 +30,11 @@ spec:
       topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels: {app: payments}
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
         whenUnsatisfiable: DoNotSchedule
         labelSelector:
           matchLabels: {app: payments}
@@ -29,20 +49,3 @@ spec:
   maxUnavailable: 1
   selector:
     matchLabels: {app: payments}
----
-# No longer tied to zone a, and never both in the same zone.
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: orders
-  namespace: shop
-spec:
-  template:
-    spec:
-      nodeSelector: null
-      topologySpreadConstraints:
-      - maxSkew: 1
-        topologyKey: topology.kubernetes.io/zone
-        whenUnsatisfiable: DoNotSchedule
-        labelSelector:
-          matchLabels: {app: orders}

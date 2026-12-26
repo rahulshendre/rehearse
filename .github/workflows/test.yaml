@@ -31,4 +31,4 @@ jobs:
       run: |
         go build -o rehearse .
         # Exit code 1 means that a service was hurt, which is right for this shop.
-        ./rehearse crash examples/shop.yaml --zones --only c --with examples/shop-fix.yaml --runs 4 --parallel 2 || test $? -eq 1
+        ./rehearse crash examples/shop.yaml --zones --only c --with examples/shop-fix-2.yaml --runs 4 --parallel 2 || test $? -eq 1
