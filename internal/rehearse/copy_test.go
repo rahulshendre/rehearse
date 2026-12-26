@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -207,5 +208,40 @@ func TestCrashAfterUpgrade(t *testing.T) {
 	}
 	if len(run.Effects) != 1 || run.Effects[0].Workload != "Deployment default/two" || run.Effects[0].Result != Short {
 		t.Errorf("want only the Deployment, short of one Pod, got %+v", run.Effects)
+	}
+}
+
+// Real clusters nearly always have a Pod that runs and is not ready. It must
+// not keep the copy waiting.
+func TestBrokenPodStaysBroken(t *testing.T) {
+	if testing.Short() {
+		t.Skip("starts real Kubernetes processes")
+	}
+	bin, err := kube.Binaries(t.Context(), os.Stderr)
+	if err != nil {
+		t.Skip(err)
+	}
+	file := filepath.Join(t.TempDir(), "cluster.yaml")
+	if err := os.WriteFile(file, []byte(twoMachines+workload("Deployment", "two", "2", small)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	objects, err := snapshot.Load(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, objects = startAndRead(t, bin, objects)
+	pod := objects[slices.IndexFunc(objects, func(o snapshot.Object) bool { return o.Kind() == "Pod" })]
+	for _, c := range pod["status"].(map[string]any)["conditions"].([]any) {
+		if c := c.(map[string]any); c["type"] == "Ready" {
+			c["status"] = "False"
+		}
+	}
+	other := map[any]string{"n1": "n2", "n2": "n1"}[pod.Spec()["nodeName"]]
+	run, err := Runner{Bin: bin}.once(t.Context(), objects, nil, Crash{Node: other})
+	if err != nil || run.Unknown != "" {
+		t.Fatalf("no result: %v %s", err, run.Unknown)
+	}
+	if want := "Deployment default/two has 1 of 2 Pods"; !slices.Equal(run.Short, []string{want}) {
+		t.Errorf("short before the event: %q, want %q", run.Short, want)
 	}
 }

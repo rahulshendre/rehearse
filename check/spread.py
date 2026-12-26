@@ -82,6 +82,9 @@ def predict(tool, out):
     lines = [json.loads(l) for l in r.stdout.splitlines() if l.startswith("{")]
     if not lines:
         raise RuntimeError(r.stderr)
+    lost = [run["Unknown"] or run["Stuck"] for event in lines for run in event["runs"]]
+    if all(lost):
+        raise RuntimeError(f"no copy gave a result: {lost[0]}")
     (out / "prediction.json").write_text(json.dumps(lines))
 
 

@@ -192,7 +192,9 @@ func (w *watcher) settled(quiet time.Duration) string {
 			return name + " has a Pod that is still stopping"
 		case where == "" && !wasRefused(pod):
 			return name + " has a Pod the scheduler has not looked at"
-		case where != "" && !isReady(pod) && pod.Status.Phase != corev1.PodSucceeded && pod.Status.Phase != corev1.PodFailed:
+		// A copy makes a Pod run and be ready in one step. One that runs and is
+		// not ready was like that in the real cluster, and stays like that.
+		case where != "" && pod.Status.Phase == corev1.PodPending:
 			return name + " has a Pod that is still starting"
 		}
 		owned[name]++
