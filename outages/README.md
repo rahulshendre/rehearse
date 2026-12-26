@@ -4,14 +4,14 @@ Two teams published what went wrong during three of their cluster changes. This 
 
 The write-ups do not say which services ran or how full the clusters were. Every service in these files is made up, and so are the numbers marked as "ours" below. A replay shows that a change can cause the reported problem. It does not prove what happened that day.
 
-Each replay ran in 20 copies on 25 December 2026, next to 20 copies without the cause.
+Each replay ran in 20 copies on 25 or 26 December 2026, next to 20 copies without the cause.
 
 | Outage | With the cause | Without it | Shown? |
 |---|---|---|---|
 | DFDS, April 2024 | Services with one Pod interrupted in 20 of 20 | Fine in 20 of 20 | Yes |
 | DFDS, March 2025 | At least one service short of Pods in 20 of 20 | The same in 3 of 20 | Partly |
 | Ministry of Justice, March 2025, normal upgrade | At most 1 of 62 services with three Pods lost all of them | None did | No |
-| Ministry of Justice, March 2025, new machines stop joining | 32 to 39 of 62 services with three Pods lost all of them, in every copy | None did | Yes |
+| Ministry of Justice, March 2025, new machines stop joining | 31 to 37 of 62 services with three Pods lost all of them, in every copy | None did | Yes |
 
 ## DFDS, April 2024: services with one Pod
 
@@ -35,7 +35,7 @@ DFDS also suspected a limit on image pulls. Copies do not pull images, so the re
 ./rehearse upgrade outages/dfds-2025.yaml
 ```
 
-With the extra reserve, the service with small Pods was short in 14 copies, the medium one in 13 and the large one in 12. Without it, the large service was short in 3 copies, because its Pods need 4Gi in one piece and a cluster this full does not always have that. The cause makes the problem certain, but it is not the only way to get it.
+With the extra reserve, the service with small Pods was short in 14 copies, the medium one in 14 and the large one in 9. Without it, the large service was short in 3 copies, because its Pods need 4Gi in one piece and a cluster this full does not always have that. The cause makes the problem certain, but it is not the only way to get it.
 
 - From public sources: the machine size of their test cluster.
 - Ours: nine machines, all services, 90% of the memory in use, and 1.5Gi of extra reserve. The write-up does not give the last two numbers.
@@ -62,7 +62,7 @@ The write-up mentions new machines that were stuck and had to be deleted. The se
   --alongside "outages/descheduler.sh outages/moj-2025-descheduler.yaml"
 ```
 
-Now more than half of the services with three Pods lose all of them. The one service with a PodDisruptionBudget kept two of its three Pods in every copy. To see the same upgrade without the cause, use `moj-2025-descheduler-off.yaml`, which switches off one plugin, `RemovePodsViolatingNodeTaints`.
+Now at least half of the services with three Pods lose all of them. The one service with a PodDisruptionBudget kept two of its three Pods in every copy. To see the same upgrade without the cause, use `moj-2025-descheduler-off.yaml`, which switches off one plugin, `RemovePodsViolatingNodeTaints`.
 
 The second replay was added after the first one failed, so read the two together.
 
