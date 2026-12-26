@@ -42,16 +42,16 @@ The clusters above have plenty of room. On 26 December 2026, 12 of them ran agai
 
 | Apps | 50% full | 80% full | 95% full |
 |---|---|---|---|
-| AI-written, one Pod | 260 of 774 tries | 266 of 774 | 260 of 774 |
+| AI-written, one Pod | 260 of 774 tries | 276 of 774 | 251 of 774 |
 | AI-written, several Pods, no spread rule | 0 of 888 | 0 of 888 | 0 of 888 |
-| AI-written, several Pods, with a spread rule | 3 of 132 | 1 of 132 | 0 of 132 |
-| Other teams, three Pods | 0 of 2076 | 0 of 3432 | 2 of 4123 |
+| AI-written, several Pods, with a spread rule | 3 of 132 | 2 of 132 | 2 of 132 |
+| Other teams, three Pods | 0 of 2076 | 0 of 3432 | 3 of 4123 |
 
-The numbers are outages. I expected a few at 95% among the AI-written apps with several Pods and no rule, and there were none. The two outages of other teams hit services that already lacked Pods before the zone was lost.
+The numbers are outages. I expected a few at 95% among the AI-written apps with several Pods and no rule, and there were none. The three outages of other teams hit services that already lacked Pods before the zone was lost.
 
-A full cluster shows in a different way: the Pods of the lost zone find no room. At 80% full, 2137 of 3432 tries with the other services ended with fewer Pods than before, and at 95% it was 3974 of 4123. The AI-written apps mostly escaped this, because they ask for little memory and still fit into the gaps.
+A full cluster shows in a different way: the Pods of the lost zone find no room. At 80% full, 2126 of 3432 tries with the other services ended with fewer Pods than before, and at 95% it was 3965 of 4123. The AI-written apps mostly escaped this, because they ask for little memory and still fit into the gaps.
 
-The four outages in the third row all hit apps with a rule that spreads Pods across machines. The next test looks at that rule alone.
+The seven outages in the third row all hit apps with a rule that spreads Pods across machines. The next test looks at that rule alone.
 
 ### A spread rule that makes an app less safe
 
