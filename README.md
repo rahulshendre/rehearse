@@ -100,7 +100,9 @@ python3 check/check.py check/shop.yaml drain:rehearse-worker crash:zone-a
 
 ## Files that AI models wrote
 
-[`ai/`](ai/README.md) builds 36 clusters from public Kubernetes files by three AI models, then upgrades them and takes zones away. Every outage hit an app with a single Pod.
+[`ai/`](ai/README.md) builds 36 clusters from public Kubernetes files by three AI models, then upgrades them and takes zones away. Almost every outage hit an app with a single Pod.
+
+Four outages hit apps with a rule that spreads Pods across machines, so a second test looks at that rule. It turns off the spreading across zones that Kubernetes does by default. When a zone was lost, apps with two Pods and this rule went down in 8% of the tries, and the same apps without any rule in none.
 
 ## What it cannot see
 
